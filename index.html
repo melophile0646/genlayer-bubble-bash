@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenLayer — Bubble Bash</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+  :root {
+    --bg:       #07080f;
+    --surface:  #0d1120;
+    --border:   #1e2a4a;
+    --accent:   #4f8aff;
+    --accent2:  #a259ff;
+    --glow:     #4f8aff55;
+    --red:      #ff4f6a;
+    --green:    #3dffa0;
+    --yellow:   #ffd94f;
+    --text:     #e8eaf6;
+    --muted:    #5c6a8a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── LANDING PAGE ── */
+  #landing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    text-align: center;
+    animation: fadeIn .6s ease;
+  }
+
+  .logo-wrap {
+    position: relative;
+    margin-bottom: 8px;
+  }
+
+  .logo-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-weight: 900;
+    letter-spacing: .12em;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 24px var(--glow));
+  }
+
+  .logo-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(.85rem, 2vw, 1.1rem);
+    letter-spacing: .35em;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .preview-canvas {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 0 40px var(--glow);
+    width: min(420px, 90vw);
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bubble-demo {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatDemo 3s ease-in-out infinite;
+    cursor: default;
+  }
+
+  .landing-desc {
+    color: var(--muted);
+    font-size: .95rem;
+    line-height: 1.7;
+    max-width: 360px;
+  }
+
+  .landing-desc span { color: var(--accent); font-weight: 600; }
+
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    padding: 13px 32px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s, filter .12s;
+    outline: none;
+  }
+  .btn:hover  { transform: translateY(-2px); filter: brightness(1.15); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 24px var(--glow);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 12px var(--glow);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+  }
+
+  .btn-warn {
+    background: transparent;
+    color: var(--yellow);
+    border: 1.5px solid var(--yellow);
+  }
+
+  .btn-success {
+    background: transparent;
+    color: var(--green);
+    border: 1.5px solid var(--green);
+  }
+
+  .how-to {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .how-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: .82rem;
+    color: var(--muted);
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .how-card strong { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+
+  /* ── GAME SCREEN ── */
+  #game-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  #hud {
+    width: 100%;
+    max-width: 780px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hud-brand {
+    font-family: 'Orbitron', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hud-stats {
+    display: flex;
+    gap: 20px;
+    font-size: .82rem;
+  }
+
+  .stat { display: flex; flex-direction: column; align-items: center; }
+  .stat-label { color: var(--muted); font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; }
+  .stat-val { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  #lives-val { color: var(--red); }
+  #level-val { color: var(--green); }
+
+  .hud-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1.5px solid;
+    cursor: pointer;
+    background: transparent;
+    transition: transform .1s, filter .1s;
+  }
+  .ctrl-btn:hover  { filter: brightness(1.3); transform: translateY(-1px); }
+  .ctrl-btn:active { transform: translateY(0); }
+
+  #btn-pause   { color: var(--yellow); border-color: var(--yellow); }
+  #btn-restart { color: var(--muted);  border-color: var(--border); }
+
+  #canvas-wrap {
+    flex: 1;
+    width: 100%;
+    max-width: 780px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    background: radial-gradient(ellipse at 50% 0%, #0d1a3a 0%, var(--bg) 70%);
+  }
+
+  /* ── OVERLAY ── */
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: #07080fcc;
+    backdrop-filter: blur(6px);
+    z-index: 10;
+    text-align: center;
+    padding: 20px;
+  }
+
+  #overlay.show { display: flex; animation: fadeIn .25s ease; }
+
+  #overlay-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 900;
+  }
+
+  #overlay-msg { color: var(--muted); font-size: .9rem; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatDemo {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-12px); }
+  }
+
+  /* ── SCORE FLASH ── */
+  .score-pop {
+    position: absolute;
+    pointer-events: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--green);
+    animation: popUp .8s ease forwards;
+    z-index: 5;
+  }
+
+  @keyframes popUp {
+    0%   { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-50px) scale(1.4); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="landing">
+  <div class="logo-wrap">
+    <div class="logo-title">GenLayer</div>
+    <div class="logo-sub">Bubble Bash</div>
+  </div>
+
+  <div class="preview-canvas" id="preview-canvas"></div>
+
+  <p class="landing-desc">
+    Pop <span>colour-coded bubbles</span> before they reach the top.<br>
+    Each level adds speed &amp; more bubbles. How far can you go?
+  </p>
+
+  <div class="how-to">
+    <div class="how-card"><strong>🖱️</strong>Click bubble to pop</div>
+    <div class="how-card"><strong>⚡</strong>Combo = bonus pts</div>
+    <div class="how-card"><strong>💀</strong>3 escapes = game over</div>
+    <div class="how-card"><strong>🏆</strong>Clear all = next level</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="startGame()">▶ START GAME</button>
+  </div>
+</div>
+
+<!-- ══════════════ GAME SCREEN ══════════════ -->
+<div id="game-screen">
+  <div id="hud">
+    <span class="hud-brand">GenLayer</span>
+    <div class="hud-stats">
+      <div class="stat"><span class="stat-label">Score</span><span class="stat-val" id="score-val">0</span></div>
+      <div class="stat"><span class="stat-label">Best</span><span class="stat-val" id="best-val">0</span></div>
+      <div class="stat"><span class="stat-label">Level</span><span class="stat-val" id="level-val">1</span></div>
+      <div class="stat"><span class="stat-label">Lives</span><span class="stat-val" id="lives-val">❤❤❤</span></div>
+    </div>
+    <div class="hud-controls">
+      <button class="ctrl-btn" id="btn-pause"   onclick="togglePause()">⏸ PAUSE</button>
+      <button class="ctrl-btn" id="btn-restart" onclick="restartGame()">↺ RESTART</button>
+      <button class="ctrl-btn" style="color:var(--muted);border-color:var(--border)" onclick="goHome()">⌂ HOME</button>
+    </div>
+  </div>
+
+  <div id="canvas-wrap">
+    <canvas id="gameCanvas"></canvas>
+    <div id="overlay">
+      <div id="overlay-title">PAUSED</div>
+      <div id="overlay-msg">Take a breath — bubbles are waiting.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary"  id="overlay-btn1" onclick="togglePause()">▶ RESUME</button>
+        <button class="btn btn-ghost"    onclick="restartGame()">↺ RESTART</button>
+        <button class="btn btn-warn"     onclick="goHome()">⌂ HOME</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   DEMO BUBBLES ON LANDING
+═══════════════════════════════════════ */
+(function() {
+  const c = document.getElementById('preview-canvas');
+  const colors = ['#4f8aff','#a259ff','#3dffa0','#ffd94f','#ff4f6a','#ff8c4f'];
+  const sizes  = [28,38,22,32,26,42,18];
+  const count  = 9;
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble-demo';
+    const sz = sizes[i % sizes.length];
+    const col = colors[i % colors.length];
+    b.style.cssText = `
+      width:${sz}px;height:${sz}px;
+      background:radial-gradient(circle at 35% 35%, ${col}cc, ${col}44);
+      border:1.5px solid ${col};
+      box-shadow:0 0 12px ${col}66;
+      left:${8 + i*(100/count)}%;
+      top:${15 + (i%3)*25}%;
+      animation-delay:${(i*0.35).toFixed(2)}s;
+      animation-duration:${2.4 + (i%3)*0.7}s;
+    `;
+    c.appendChild(b);
+  }
+})();
+
+/* ═══════════════════════════════════════
+   GAME ENGINE
+═══════════════════════════════════════ */
+const COLORS = [
+  { fill:'#4f8aff', glow:'#4f8affaa', pts:10 },
+  { fill:'#a259ff', glow:'#a259ffaa', pts:15 },
+  { fill:'#3dffa0', glow:'#3dffa0aa', pts:20 },
+  { fill:'#ffd94f', glow:'#ffd94faa', pts:25 },
+  { fill:'#ff4f6a', glow:'#ff4f6aaa', pts:30 },
+  { fill:'#ff8c4f', glow:'#ff8c4faa', pts:35 },
+];
+
+let canvas, ctx, W, H;
+let bubbles = [], particles = [];
+let score = 0, best = 0, lives = 3, level = 1;
+let paused = false, gameOver = false, gameWon = false;
+let combo = 0, comboTimer = 0;
+let spawnTimer = 0, bubblesPopped = 0, bubblesToClear = 0;
+let raf;
+
+function resize() {
+  const wrap = document.getElementById('canvas-wrap');
+  W = canvas.width  = wrap.clientWidth;
+  H = canvas.height = wrap.clientHeight;
+}
+
+/* ── Bubble factory ── */
+function makeBubble() {
+  const col  = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const r    = 18 + Math.random() * 22;
+  const speed = (0.6 + level * 0.25) * (0.8 + Math.random() * 0.6);
+  return {
+    x: r + Math.random() * (W - 2*r),
+    y: H + r,
+    r,
+    col,
+    speed,
+    wobble: Math.random() * Math.PI * 2,
+    wobbleAmp: 0.5 + Math.random() * 1.2,
+    wobbleFreq: 0.02 + Math.random() * 0.02,
+    opacity: 0,
+    popped: false,
+    age: 0,
+  };
+}
+
+/* ── Particle factory ── */
+function burst(x, y, col) {
+  for (let i = 0; i < 14; i++) {
+    const angle = (i / 14) * Math.PI * 2;
+    const spd   = 2 + Math.random() * 4;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * spd,
+      vy: Math.sin(angle) * spd - 1,
+      r: 3 + Math.random() * 4,
+      col: col.fill,
+      life: 1,
+      decay: 0.03 + Math.random() * 0.03,
+    });
+  }
+}
+
+/* ── Score popup ── */
+function scorePopup(x, y, pts) {
+  const wrap = document.getElementById('canvas-wrap');
+  const el   = document.createElement('div');
+  el.className = 'score-pop';
+  el.textContent = `+${pts}`;
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+}
+
+/* ── Update HUD ── */
+function updateHUD() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('best-val').textContent  = best;
+  document.getElementById('level-val').textContent = level;
+  const hearts = '❤'.repeat(lives) + '🖤'.repeat(Math.max(0, 3 - lives));
+  document.getElementById('lives-val').textContent = hearts;
+}
+
+/* ── Draw ── */
+function drawBubble(b) {
+  ctx.save();
+  ctx.globalAlpha = Math.min(b.opacity, 1);
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+  const grad = ctx.createRadialGradient(b.x - b.r*.3, b.y - b.r*.3, b.r*.05,
+                                         b.x, b.y, b.r);
+  grad.addColorStop(0, b.col.fill + 'ff');
+  grad.addColorStop(1, b.col.fill + '33');
+  ctx.fillStyle   = grad;
+  ctx.shadowBlur  = 18;
+  ctx.shadowColor = b.col.glow;
+  ctx.fill();
+
+  // shine
+  ctx.beginPath();
+  ctx.arc(b.x - b.r*.28, b.y - b.r*.28, b.r*.22, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.shadowBlur = 0;
+  ctx.fill();
+
+  // ring
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+  ctx.strokeStyle = b.col.fill + 'bb';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawParticle(p) {
+  ctx.save();
+  ctx.globalAlpha = p.life;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI*2);
+  ctx.fillStyle = p.col;
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = p.col;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGrid() {
+  ctx.save();
+  ctx.strokeStyle = '#ffffff06';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 60) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ── Main loop ── */
+function loop() {
+  raf = requestAnimationFrame(loop);
+  if (paused || gameOver) return;
+
+  ctx.clearRect(0, 0, W, H);
+  drawGrid();
+
+  // Combo timer
+  if (comboTimer > 0) comboTimer--;
+  else combo = 0;
+
+  // Spawn
+  const spawnRate = Math.max(45, 90 - level * 7);
+  spawnTimer++;
+  if (spawnTimer >= spawnRate && bubbles.length < 10 + level * 2) {
+    bubbles.push(makeBubble());
+    spawnTimer = 0;
+  }
+
+  // Update & draw bubbles
+  bubbles = bubbles.filter(b => {
+    if (b.popped) return false;
+
+    b.age++;
+    b.opacity = Math.min(1, b.age / 20);
+    b.wobble += b.wobbleFreq;
+    b.x += Math.sin(b.wobble) * b.wobbleAmp;
+    b.y -= b.speed;
+
+    if (b.y + b.r < 0) {
+      // escaped
+      lives--;
+      combo = 0;
+      updateHUD();
+      if (lives <= 0) endGame(false);
+      return false;
+    }
+    drawBubble(b);
+    return true;
+  });
+
+  // Particles
+  particles = particles.filter(p => {
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.1;
+    p.life -= p.decay;
+    if (p.life <= 0) return false;
+    drawParticle(p);
+    return true;
+  });
+
+  // Combo HUD
+  if (combo >= 2) {
+    ctx.save();
+    ctx.font = 'bold 14px Orbitron, sans-serif';
+    ctx.fillStyle = '#ffd94f';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ffd94f';
+    ctx.fillText(`x${combo} COMBO!`, 12, 28);
+    ctx.restore();
+  }
+
+  // Level clear check
+  if (bubblesPopped >= bubblesToClear && bubbles.length === 0) {
+    level++;
+    bubblesPopped = 0;
+    bubblesToClear = 8 + level * 4;
+    updateHUD();
+    // brief flash overlay
+    showOverlay(`LEVEL ${level}`, 'New bubbles incoming — stay sharp!', true);
+    setTimeout(() => hideOverlay(), 1500);
+  }
+}
+
+function showOverlay(title, msg, auto = false) {
+  const ov = document.getElementById('overlay');
+  document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-msg').textContent   = msg;
+  document.getElementById('overlay-btn1').style.display = auto ? 'none' : '';
+  ov.classList.add('show');
+}
+
+function hideOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ── Click to pop ── */
+function onCanvasClick(e) {
+  if (paused || gameOver) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  const scaleY = H / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top)  * scaleY;
+
+  let popped = false;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (b.popped) continue;
+    const d = Math.hypot(mx - b.x, my - b.y);
+    if (d <= b.r) {
+      b.popped = true;
+      burst(b.x, b.y, b.col);
+      combo++;
+      comboTimer = 60;
+      const pts = b.col.pts * combo;
+      score += pts;
+      bubblesPopped++;
+      if (score > best) best = score;
+      updateHUD();
+      scorePopup(e.clientX - rect.left, e.clientY - rect.top, pts);
+      popped = true;
+      break;
+    }
+  }
+  if (!popped) { combo = 0; comboTimer = 0; }
+}
+
+/* ── Game flow ── */
+function startGame() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'flex';
+
+  canvas = document.getElementById('gameCanvas');
+  ctx    = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  canvas.addEventListener('click', onCanvasClick);
+
+  resetState();
+  loop();
+}
+
+function resetState() {
+  bubbles = []; particles = [];
+  score = 0; lives = 3; level = 1;
+  paused = false; gameOver = false;
+  combo = 0; comboTimer = 0;
+  spawnTimer = 0; bubblesPopped = 0;
+  bubblesToClear = 12;
+  hideOverlay();
+  updateHUD();
+}
+
+function togglePause() {
+  if (gameOver) return;
+  paused = !paused;
+  document.getElementById('btn-pause').textContent = paused ? '▶ RESUME' : '⏸ PAUSE';
+  if (paused) {
+    showOverlay('PAUSED', 'Take a breath — bubbles are waiting.', false);
+  } else {
+    hideOverlay();
+  }
+}
+
+function restartGame() {
+  cancelAnimationFrame(raf);
+  resetState();
+  loop();
+}
+
+function endGame(won) {
+  gameOver = true;
+  const title = won ? '🏆 YOU WIN!' : '💀 GAME OVER';
+  const msg   = `Score: ${score} | Level reached: ${level}`;
+  document.getElementById('overlay-btn1').textContent = '▶ PLAY AGAIN';
+  document.getElementById('overlay-btn1').onclick = restartGame;
+  document.getElementById('overlay-btn1').style.display = '';
+  document.getElementById('overlay-title').style.color = won ? 'var(--green)' : 'var(--red)';
+  showOverlay(title, msg, false);
+}
+
+function goHome() {
+  cancelAnimationFrame(raf);
+  gameOver = true;
+  document.getElementById('game-screen').style.display  = 'none';
+  document.getElementById('landing').style.display = 'flex';
+  window.removeEventListener('resize', resize);
+}
+</script>
+</body>
+</html>
